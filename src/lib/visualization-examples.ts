@@ -2,6 +2,7 @@ export interface VisualizationExample {
   id: string
   name: string
   description: string
+  detailedDescription?: string
   type: string
   previewImage?: string
   code: string
@@ -12,106 +13,224 @@ export const visualizationExamples: VisualizationExample[] = [
   // Flowchart Examples
   {
     id: 'flowchart-decision-tree',
-    name: 'Decision Tree',
-    description: 'Simple decision-making flowchart',
+    name: 'Decision Tree - Simple',
+    description: 'Simple bug troubleshooting decision tree',
+    detailedDescription: 'This flowchart demonstrates a basic debugging workflow used in software development. The process begins when a developer encounters a potential bug or issue. The central decision point asks "Is it working?" - if yes, the solution is documented for future reference and the process ends. If no, the flow enters a diagnostic cycle: running diagnostic tools or tests, then testing again to verify if the issue is resolved. This creates a feedback loop that continues until the problem is fixed. The diagram uses color coding to distinguish between different types of nodes: purple for start/end points, orange for decision points, blue for action steps, and green for successful outcomes. This pattern is commonly used in troubleshooting guides, quality assurance processes, and debugging workflows.',
     type: 'flowchart',
     category: 'flowchart',
-    code: `graph TD
-    A[Start] --> B{Is it working?}
-    B -->|Yes| C[Great!]
-    B -->|No| D[Debug]
-    D --> E[Test Again]
+    code: `flowchart TD
+    %% --- STYLING ---
+    classDef startEnd fill:#8b5cf6,stroke:#6d28d9,color:#fff,stroke-width:2px;
+    classDef decision fill:#f59e0b,stroke:#d97706,color:#fff,stroke-width:2px;
+    classDef action fill:#3b82f6,stroke:#2563eb,color:#fff,stroke-width:2px;
+    classDef success fill:#10b981,stroke:#059669,color:#fff,stroke-width:2px;
+
+    %% --- FLOW ---
+    A([Start Debug]):::startEnd --> B{Is it working?}:::decision
+    B -->|Yes| C[Document Solution]:::success
+    B -->|No| D[Run Diagnostics]:::action
+    D --> E[Test Again]:::action
     E --> B
-    C --> F[End]`
+    C --> F([End]):::startEnd`
   },
   {
     id: 'flowchart-user-login',
-    name: 'User Login Flow',
-    description: 'Authentication process flowchart',
+    name: 'E-commerce Order Flow - Complex',
+    description: 'Complete e-commerce order processing workflow',
+    detailedDescription: 'This comprehensive flowchart maps the entire lifecycle of an e-commerce order from placement to closure. It begins with customer order placement, followed by payment and stock validation. The flow branches based on payment success or failure. Successful orders proceed through order generation, confirmation emails, and warehouse processing. Multiple decision points handle stock availability, delivery confirmation, and customer feedback. The diagram includes error handling paths for payment failures, out-of-stock items, and delivery issues. Color coding helps distinguish between different stages: green for start/end points, blue for processing steps, yellow for decisions, and red for cancellation/error states. This pattern is essential for e-commerce platforms, order management systems, and fulfillment workflows.',
     type: 'flowchart',
     category: 'flowchart',
-    code: `graph TB
-    Start([User Opens App]) --> Login{Logged In?}
-    Login -->|No| ShowLogin[Show Login Screen]
-    ShowLogin --> EnterCreds[Enter Credentials]
-    EnterCreds --> Validate{Valid?}
-    Validate -->|No| Error[Show Error]
-    Error --> ShowLogin
-    Validate -->|Yes| Dashboard[Show Dashboard]
-    Login -->|Yes| Dashboard
-    Dashboard --> End([User Active])`
+    code: `flowchart TD
+    %% --- STYLING ---
+    classDef startEnd fill:#10b981,stroke:#059669,color:#fff,stroke-width:2px;
+    classDef process fill:#3b82f6,stroke:#2563eb,color:#fff,stroke-width:2px;
+    classDef decision fill:#f59e0b,stroke:#d97706,color:#fff,stroke-width:2px;
+    classDef error fill:#ef4444,stroke:#dc2626,color:#fff,stroke-width:2px;
+
+    %% --- FLOW ---
+    A([Customer Places Order]):::startEnd --> B[Validate Payment & Stock]:::process
+
+    B -->|Payment Failed| C([Order Cancelled]):::error
+    B -->|Payment Success| D[Generate Order ID & Save to DB]:::process
+
+    D --> E[Send Order Confirmation Email]:::process
+    E --> F[Forward Order to Warehouse]:::process
+
+    F --> G{Item In Stock?}:::decision
+    G -->|No| H([Notify Customer: Out of Stock]):::error
+    G -->|Yes| I[Pick, Pack & Label Shipment]:::process
+
+    I --> J[Ship Order via Courier]:::process
+    J --> K{Delivered?}:::decision
+    K -->|No| L[Track & Resolve Delivery Issue]:::process
+    K -->|Yes| M([Order Delivered]):::startEnd
+
+    M --> N[Request for Feedback/Review]:::process
+    N --> O{Return/Refund Requested?}:::decision
+    O -->|Yes| P[Process Return & Refund]:::process
+    O -->|No| Q([Order Closed]):::startEnd
+
+    P --> Q`
   },
   {
     id: 'flowchart-order-process',
-    name: 'Order Processing',
-    description: 'E-commerce order workflow',
+    name: 'User Authentication - Simple',
+    description: 'Basic user login and authentication flow',
+    detailedDescription: 'This streamlined flowchart illustrates a standard user authentication process. Starting with user credentials submission, the flow validates the username and password against the database. If credentials are invalid, the user receives an error message and can retry. For valid credentials, the system checks if multi-factor authentication (MFA) is enabled. Users with MFA must complete the additional verification step before gaining access. The process concludes with either successful login (granting dashboard access) or authentication failure. This pattern is fundamental to web applications, mobile apps, and any system requiring secure user access. The color scheme uses purple for entry/exit, orange for decisions, blue for processing, and green for successful outcomes.',
     type: 'flowchart',
     category: 'flowchart',
-    code: `graph LR
-    A[New Order] --> B{In Stock?}
-    B -->|Yes| C[Process Payment]
-    B -->|No| D[Notify Customer]
-    C --> E{Payment OK?}
-    E -->|Yes| F[Ship Order]
-    E -->|No| G[Cancel Order]
-    F --> H[Send Tracking]
-    D --> I[Back Order]`
-  },
+    code: `flowchart TD
+    %% --- STYLING ---
+    classDef startEnd fill:#8b5cf6,stroke:#6d28d9,color:#fff,stroke-width:2px;
+    classDef decision fill:#f59e0b,stroke:#d97706,color:#fff,stroke-width:2px;
+    classDef process fill:#3b82f6,stroke:#2563eb,color:#fff,stroke-width:2px;
+    classDef success fill:#10b981,stroke:#059669,color:#fff,stroke-width:2px;
+    classDef error fill:#ef4444,stroke:#dc2626,color:#fff,stroke-width:2px;
 
+    %% --- FLOW ---
+    A([User Login]):::startEnd --> B[Enter Credentials]:::process
+    B --> C{Valid Credentials?}:::decision
+    C -->|No| D[Show Error Message]:::error
+    D --> B
+    C -->|Yes| E{MFA Enabled?}:::decision
+    E -->|No| F[Grant Access]:::success
+    E -->|Yes| G[Verify MFA Code]:::process
+    G --> H{Code Valid?}:::decision
+    H -->|No| D
+    H -->|Yes| F
+    F --> I([Access Dashboard]):::startEnd`
+  },
+  {
+    id: 'flowchart-customer-support',
+    name: 'Customer Support Flow - Complex',
+    description: 'Comprehensive customer support ticket handling workflow',
+    detailedDescription: 'This detailed flowchart represents a robust customer support ticketing system. Tickets are initially categorized by type (Technical, Billing, or General), with each category following a specialized path. Technical tickets are evaluated for quick resolution, with complex issues escalating to senior developers. Billing tickets route to the finance team for processing. General inquiries receive automated FAQ responses, with unsatisfied customers connecting to live agents. The workflow includes multiple feedback loops and escalation paths to ensure customer satisfaction. Color coding distinguishes between automated responses (cyan), escalations (pink), standard processes (blue), decisions (orange), and successful resolutions (green). This comprehensive approach is used by helpdesk systems, customer service platforms, and support ticketing tools.',
+    type: 'flowchart',
+    category: 'flowchart',
+    code: `flowchart TD
+    %% --- STYLING ---
+    classDef startEnd fill:#8b5cf6,stroke:#6d28d9,color:#fff,stroke-width:2px;
+    classDef decision fill:#f59e0b,stroke:#d97706,color:#fff,stroke-width:2px;
+    classDef process fill:#3b82f6,stroke:#2563eb,color:#fff,stroke-width:2px;
+    classDef success fill:#10b981,stroke:#059669,color:#fff,stroke-width:2px;
+    classDef escalate fill:#ec4899,stroke:#db2777,color:#fff,stroke-width:2px;
+    classDef automated fill:#06b6d4,stroke:#0891b2,color:#fff,stroke-width:2px;
+
+    %% --- FLOW ---
+    A([New Support Ticket]):::startEnd --> B{Ticket Type?}:::decision
+
+    B -->|Technical| C[Assign to Tech Team]:::process
+    B -->|Billing| D[Assign to Finance Team]:::process
+    B -->|General| E[Auto-Response FAQ]:::automated
+
+    C --> F{Can Resolve Quickly?}:::decision
+    D --> G[Process Request]:::process
+    E --> H{Customer Satisfied?}:::decision
+
+    F -->|Yes| I[Provide Solution]:::process
+    F -->|No| J[Escalate to Senior]:::escalate
+
+    G --> M([Close Ticket]):::success
+
+    H -->|Yes| M
+    H -->|No| K[Assign to Agent]:::process
+
+    I --> L{Solution Worked?}:::decision
+    J --> N[Deep Investigation]:::process
+    K --> O[Agent Response]:::process
+
+    L -->|Yes| M
+    L -->|No| J
+
+    N --> M
+    O --> M`
+  },
   // Mind Map Examples
   {
     id: 'mindmap-project-plan',
-    name: 'Project Planning',
-    description: 'Organizing project tasks',
+    name: 'Project Launch - Mindmap',
+    description: 'Complete project planning structure',
+    detailedDescription: 'This mindmap visualizes the comprehensive structure of a software project launch. The central node represents the project, with four main branches: Planning (including requirements gathering, timeline creation, and budget allocation), Development (covering frontend, backend, and database implementation), Testing (encompassing unit tests, integration testing, and user acceptance testing), and Deployment (including staging environment, production release, and monitoring setup). Mindmaps are ideal for brainstorming sessions, project planning, knowledge organization, and visualizing hierarchical relationships. This structure helps teams understand the full scope of project phases and ensures no critical component is overlooked during planning.',
     type: 'mindmap',
     category: 'mindmap',
     code: `mindmap
-  root((Project Launch))
-    Planning
-      Requirements
-      Timeline
-      Budget
-    Development
-      Frontend
-      Backend
+  root((🚀 Project Launch))
+    📋 Planning
+      Requirements Analysis
+      Project Timeline
+      Budget Allocation
+      Stakeholder Mapping
+    💻 Development
+      Frontend Development
+        React/Vue/Angular
+        UI/UX Design
+      Backend Development
+        API Development
+        Business Logic
       Database
-    Testing
-      Unit Tests
-      Integration
-      UAT
-    Deployment
-      Staging
-      Production
-      Monitoring`
+        Schema Design
+        Data Migration
+    🧪 Testing
+      Unit Testing
+      Integration Testing
+      User Acceptance Testing
+      Performance Testing
+    🚀 Deployment
+      Staging Environment
+      Production Release
+      Monitoring & Alerts
+      Documentation`
   },
   {
     id: 'mindmap-learning',
-    name: 'Learning Path',
-    description: 'Educational curriculum structure',
+    name: 'Web Development Learning - Mindmap',
+    description: 'Comprehensive web development curriculum',
+    detailedDescription: 'This mindmap outlines a complete learning path for aspiring web developers. Starting from the central concept of Web Development, it branches into three main areas: Frontend (covering HTML/CSS fundamentals, JavaScript and TypeScript, modern frameworks like React, and state management), Backend (including Node.js, Express framework, database technologies, and API design), and DevOps (featuring version control, CI/CD pipelines, containerization, and cloud deployment). Each branch further subdivides into specific technologies and concepts that learners should master. This visualization serves as a roadmap for self-taught developers, coding bootcamps, and educational platforms to structure their curriculum and track learning progress.',
     type: 'mindmap',
     category: 'mindmap',
     code: `mindmap
-  root((Web Development))
-    Frontend
-      HTML/CSS
-        Flexbox
-        Grid
+  root((🌐 Web Development))
+    🎨 Frontend
+      HTML & CSS
+        Semantic HTML
+        Flexbox & Grid
+        Responsive Design
       JavaScript
-        ES6+
+        ES6+ Features
         TypeScript
-      React
-        Hooks
-        Components
-    Backend
+        Async/Await
+      Frameworks
+        React
+        Vue.js
+        Next.js
+      State Management
+        Redux
+        Context API
+    ⚙️ Backend
       Node.js
-      Express
+        Express.js
+        Nest.js
       Databases
-        SQL
-        NoSQL
-    DevOps
-      Git
-      Docker
-      CI/CD`
+        PostgreSQL
+        MongoDB
+        Redis
+      APIs
+        REST
+        GraphQL
+        WebSockets
+    🔧 DevOps
+      Version Control
+        Git
+        GitHub
+      CI/CD
+        GitHub Actions
+        Jenkins
+      Containers
+        Docker
+        Kubernetes
+      Cloud
+        AWS
+        Vercel`
   },
   {
     id: 'mindmap-business-strategy',
@@ -166,22 +285,25 @@ export const visualizationExamples: VisualizationExample[] = [
   // Sequence Diagram Examples
   {
     id: 'sequence-api-call',
-    name: 'API Request Flow',
-    description: 'Client-server interaction',
+    name: 'API Request Flow - Sequence',
+    description: 'Client-server REST API interaction',
+    detailedDescription: 'This sequence diagram illustrates the complete lifecycle of a REST API request in a modern web application. The interaction begins with a user action (button click) in the browser, which triggers the frontend to send a POST request to the API server. The API processes the request and queries the database for required data. The database returns the results to the API, which formats them as JSON and sends the response back to the frontend. Finally, the frontend updates the UI to display the data to the user. This pattern is fundamental to all web applications, mobile apps, and microservices architectures. Sequence diagrams excel at showing time-ordered interactions between different system components, making them ideal for documenting API flows, authentication sequences, and distributed system communications.',
     type: 'sequence',
     category: 'sequence',
-    code: `sequenceDiagram
-    participant User
-    participant Frontend
-    participant API
-    participant Database
+    code: `%%{init: {'theme':'base', 'themeVariables': {'primaryColor':'#3b82f6','primaryTextColor':'#fff','primaryBorderColor':'#2563eb','lineColor':'#6b7280','secondaryColor':'#10b981','tertiaryColor':'#f59e0b','actorBkg':'#dbeafe','actorBorder':'#3b82f6','actorTextColor':'#1e3a8a','signalColor':'#f97316','signalTextColor':'#000','labelBoxBkgColor':'#fef3c7','labelBoxBorderColor':'#f59e0b','labelTextColor':'#78350f','noteBkgColor':'#d1fae5','noteBorderColor':'#10b981','noteTextColor':'#065f46'}}}%%
+sequenceDiagram
+    participant U as 🧑 User
+    participant F as 💻 Frontend
+    participant A as 🌐 API Server
+    participant D as 🗄️ Database
 
-    User->>Frontend: Click Button
-    Frontend->>API: POST /api/data
-    API->>Database: Query Data
-    Database-->>API: Return Results
-    API-->>Frontend: JSON Response
-    Frontend-->>User: Display Data`
+    Note over U,F: User initiates request
+    U->>+F: Click "Place Order"
+    F->>+A: POST /orders (JSON)
+    A->>+D: INSERT INTO orders
+    D-->>-A: ✅ Order saved
+    A-->>-F: 201 Created
+    F-->>-U: 🎉 Confirmation`
   },
   {
     id: 'sequence-payment',
@@ -190,18 +312,42 @@ export const visualizationExamples: VisualizationExample[] = [
     type: 'sequence',
     category: 'sequence',
     code: `sequenceDiagram
-    participant Customer
-    participant Shop
-    participant PaymentGateway
-    participant Bank
+    %% --- CLASS DEFINITIONS ---
+    classDef startEnd fill:#8b5cf6,stroke:#6d28d9,color:#fff,stroke-width:2px;
+    classDef decision fill:#f59e0b,stroke:#d97706,color:#fff,stroke-width:2px;
+    classDef action fill:#3b82f6,stroke:#2563eb,color:#fff,stroke-width:2px;
+    classDef success fill:#10b981,stroke:#059669,color:#fff,stroke-width:2px;
 
-    Customer->>Shop: Select Items
-    Customer->>Shop: Checkout
-    Shop->>PaymentGateway: Initiate Payment
-    PaymentGateway->>Bank: Authorize Card
-    Bank-->>PaymentGateway: Approved
-    PaymentGateway-->>Shop: Payment Success
-    Shop-->>Customer: Order Confirmed`
+    participant User
+    participant Debug as Debugger
+
+    %% --- FLOW ---
+    User->>Debug: Start Debug
+    class Debug startEnd;
+
+    Debug->>Debug: Is it working?
+    class Debug decision;
+
+    Debug-->>User: Yes
+    class User success;
+
+    Debug->>Debug: Document Solution
+    class Debug success;
+
+    Debug-->>User: No
+    class User action;
+
+    Debug->>Debug: Run Diagnostics
+    class Debug action;
+
+    Debug->>Debug: Test Again
+    class Debug action;
+
+    Debug->>Debug: Is it working? (loop)
+    class Debug decision;
+
+    Debug->>User: End
+    class Debug startEnd;`
   },
   {
     id: 'sequence-user-auth',

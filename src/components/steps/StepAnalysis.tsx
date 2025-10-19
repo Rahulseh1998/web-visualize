@@ -91,30 +91,28 @@ export default function StepAnalysis({ inputText, onTypeSelect, onQuickGenerate 
         onOpenChange={setShowExamplesGallery}
         selectedCategory={selectedCategoryForExamples}
       />
-      {/* Display submitted text - Collapsible (only show if there's content) */}
+      {/* Display submitted text */}
       {inputText && inputText.trim() && (
-        <Collapsible open={!isTextCollapsed} onOpenChange={(open) => setIsTextCollapsed(!open)}>
-          <Card className="p-2">
-            <CollapsibleTrigger asChild>
-              <Button variant="ghost" className="w-full justify-start p-0 h-auto hover:bg-transparent">
-                <div className="flex items-center justify-between w-full gap-2">
-                  <p className="flex-1 min-w-0 text-left text-sm truncate">
-                    <span className="text-sm text-muted-foreground">Content - </span>
-                    {inputText}
-                  </p>
-                  {isTextCollapsed ? (
-                    <ChevronDown className="h-4 w-4 flex-shrink-0" />
-                  ) : (
-                    <ChevronUp className="h-4 w-4 flex-shrink-0" />
-                  )}
-                </div>
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="pt-3">
-              <p className="text-sm whitespace-pre-wrap text-muted-foreground">{inputText}</p>
-            </CollapsibleContent>
-          </Card>
-        </Collapsible>
+        <Card className="p-3 pb-2">
+          <div className="flex items-start justify-between gap-2">
+            <p className={`text-xs text-muted-foreground flex-1 ${isTextCollapsed ? 'line-clamp-1' : 'whitespace-pre-wrap'}`}>
+              <span className="font-bold">Content - </span>
+              {inputText}
+            </p>
+            {inputText.length > 80 && (
+              <button
+                onClick={() => setIsTextCollapsed(!isTextCollapsed)}
+                className="text-primary hover:bg-primary/10 rounded p-1 flex-shrink-0 transition-colors"
+              >
+                {isTextCollapsed ? (
+                  <ChevronDown className="h-4 w-4" />
+                ) : (
+                  <ChevronUp className="h-4 w-4" />
+                )}
+              </button>
+            )}
+          </div>
+        </Card>
       )}
 
       {/* Error state */}
@@ -177,7 +175,7 @@ export default function StepAnalysis({ inputText, onTypeSelect, onQuickGenerate 
               <h3 className="text-lg font-semibold mb-1">
                 Recommended Visualizations
               </h3>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Quick generate with AI defaults or customize your preferences
               </p>
             </div>
@@ -227,11 +225,11 @@ export default function StepAnalysis({ inputText, onTypeSelect, onQuickGenerate 
                           <Button
                             size="sm"
                             variant="secondary"
-                            className="absolute top-2 right-2 h-8 px-2 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                            className="absolute top-2 right-2 h-8 px-3 transition-opacity shadow-md"
                             onClick={() => handleViewExamples(suggestion.id)}
                           >
                             <Eye className="h-4 w-4" />
-                            <span className="ml-1.5 hidden group-hover:inline">Examples</span>
+                            <span className="ml-1.5">Examples</span>
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
@@ -249,16 +247,20 @@ export default function StepAnalysis({ inputText, onTypeSelect, onQuickGenerate 
                     </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="font-semibold">{suggestion.name}</h4>
-                      <div>
-                        <p className={`text-sm text-muted-foreground ${expandedDescriptions.has(suggestion.id) ? '' : 'line-clamp-2'}`}>
+                      <div className="flex items-start gap-2">
+                        <p className={`text-xs text-muted-foreground flex-1 ${expandedDescriptions.has(suggestion.id) ? '' : 'line-clamp-2'}`}>
                           {suggestion.description}
                         </p>
                         {suggestion.description.length > 100 && (
                           <button
                             onClick={() => toggleDescription(suggestion.id)}
-                            className="text-xs text-primary hover:underline mt-1"
+                            className="text-primary hover:bg-primary/10 rounded p-1 flex-shrink-0 transition-colors"
                           >
-                            {expandedDescriptions.has(suggestion.id) ? 'Show less' : 'Show more'}
+                            {expandedDescriptions.has(suggestion.id) ? (
+                              <ChevronUp className="h-3 w-3" />
+                            ) : (
+                              <ChevronDown className="h-3 w-3" />
+                            )}
                           </button>
                         )}
                       </div>
@@ -272,7 +274,7 @@ export default function StepAnalysis({ inputText, onTypeSelect, onQuickGenerate 
                         {suggestion.confidence}%
                       </Badge>
                     </div>
-                    <Progress value={suggestion.confidence} />
+                    <Progress value={suggestion.confidence} className="h-1.5" />
                   </div>
 
                   {/* Action Buttons */}

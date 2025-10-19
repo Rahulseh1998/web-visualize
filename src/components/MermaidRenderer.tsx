@@ -6,6 +6,7 @@ import { ZoomIn, ZoomOut, Maximize2 } from 'lucide-react'
 interface MermaidRendererProps {
   code: string
   className?: string
+  showControls?: boolean
 }
 
 // Sanitize Mermaid code to fix common AI generation issues
@@ -43,15 +44,19 @@ function sanitizeMermaidCode(code: string): string {
   return sanitized
 }
 
-export default function MermaidRenderer({ code, className = '' }: MermaidRendererProps) {
+// Generate a unique ID for each instance
+let instanceCounter = 0
+
+export default function MermaidRenderer({ code, className = '', showControls = true }: MermaidRendererProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [zoom, setZoom] = useState(1)
+  const instanceId = useRef(++instanceCounter)
 
   useEffect(() => {
     mermaid.initialize({
       startOnLoad: true,
-      theme: 'default',
+      theme: 'base',
       securityLevel: 'loose',
       fontFamily: 'inherit',
       // Better default sizing
@@ -68,7 +73,7 @@ export default function MermaidRenderer({ code, className = '' }: MermaidRendere
     const renderDiagram = async () => {
       try {
         setError(null)
-        const id = `mermaid-${Date.now()}`
+        const id = `mermaid-${instanceId.current}-${Date.now()}`
 
         // Sanitize the code before rendering
         const sanitizedCode = sanitizeMermaidCode(code)
@@ -98,12 +103,12 @@ export default function MermaidRenderer({ code, className = '' }: MermaidRendere
               svgElement.setAttribute('viewBox', `0 0 ${originalWidth} ${originalHeight}`)
             }
 
-            // Make SVG fill the container
+            // Always make SVG fit the container - it will scale based on zoom transform
             svgElement.style.width = '100%'
-            svgElement.style.minHeight = '400px'
-            svgElement.style.height = 'auto'
+            svgElement.style.height = '100%'
             svgElement.style.display = 'block'
             svgElement.style.margin = '0 auto'
+            svgElement.setAttribute('preserveAspectRatio', 'xMidYMid meet')
 
             // Remove fixed dimensions
             svgElement.removeAttribute('width')
@@ -119,59 +124,62 @@ export default function MermaidRenderer({ code, className = '' }: MermaidRendere
     }
 
     renderDiagram()
-  }, [code])
+  }, [code, showControls])
 
   const handleZoomIn = () => setZoom((prev) => Math.min(prev + 0.2, 3))
   const handleZoomOut = () => setZoom((prev) => Math.max(prev - 0.2, 0.5))
   const handleFitToScreen = () => setZoom(1)
 
   return (
-    <div className="space-y-4">
+    <div className={`flex flex-col ${showControls ? 'h-full space-y-4' : 'h-full'}`}>
       {error && (
         <div className={`p-4 bg-destructive/10 rounded-lg text-center`}>
           <p className="text-sm text-destructive">{error}</p>
         </div>
       )}
 
-      {/* Zoom Controls */}
-      <div className="flex justify-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleZoomOut}
-          disabled={zoom <= 0.5}
-        >
-          <ZoomOut className="h-4 w-4 mr-1" />
-          Zoom Out
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleFitToScreen}
-        >
-          <Maximize2 className="h-4 w-4 mr-1" />
-          Fit ({Math.round(zoom * 100)}%)
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleZoomIn}
-          disabled={zoom >= 3}
-        >
-          <ZoomIn className="h-4 w-4 mr-1" />
-          Zoom In
-        </Button>
-      </div>
+      {/* Zoom Controls - Only show if showControls is true */}
+      {showControls && (
+        <div className="flex justify-center gap-2 flex-shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleZoomOut}
+            disabled={zoom <= 0.5}
+          >
+            <ZoomOut className="h-4 w-4 mr-1" />
+            Zoom Out
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleFitToScreen}
+          >
+            <Maximize2 className="h-4 w-4 mr-1" />
+            Fit ({Math.round(zoom * 100)}%)
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleZoomIn}
+            disabled={zoom >= 3}
+          >
+            <ZoomIn className="h-4 w-4 mr-1" />
+            Zoom In
+          </Button>
+        </div>
+      )}
 
       {/* Diagram Container with Zoom */}
-      <div className="overflow-auto border rounded-lg bg-white dark:bg-slate-950 p-4">
+      <div className={`${showControls ? 'flex-1 min-h-0 overflow-auto border rounded-lg bg-white dark:bg-slate-950 p-4' : 'flex-1 min-h-0 overflow-hidden'}`}>
         <div
           ref={containerRef}
-          className={`mermaid-container transition-transform duration-200 w-full ${className}`}
+          className={`mermaid-container transition-transform duration-200 ${className}`}
           style={{
             transform: `scale(${zoom})`,
             transformOrigin: 'top center',
-            minHeight: '400px',
+            width: '100%',
+            height: '100%',
           }}
         />
       </div>

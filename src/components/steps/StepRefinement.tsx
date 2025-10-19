@@ -33,6 +33,7 @@ export default function StepRefinement({
 }: StepRefinementProps) {
   const [options, setOptions] = useState<RefinementOptions>(initialOptions)
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false)
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false)
 
   const handleGenerate = () => {
     onComplete(options)
@@ -48,18 +49,30 @@ export default function StepRefinement({
       </div>
 
       {/* Selected Type Display */}
-      <Card className="p-6">
-        <div className="flex items-center gap-4">
-          <div className="flex-shrink-0 w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center">
-            <VisualizationIcon typeId={selectedType.icon} className="text-primary" size={32} />
-          </div>
-          <div className="flex-1">
-            <h3 className="text-xl font-semibold">{selectedType.name}</h3>
-            <p className="text-sm text-muted-foreground">
-              {selectedType.description}
-            </p>
+      <Card className="p-4">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-3">
+            <div className="flex-shrink-0 w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center">
+              <VisualizationIcon typeId={selectedType.icon} className="text-primary" size={22}/>
+            </div>
+            <h3 className="text-md font-semibold">{selectedType.name}</h3>
           </div>
           <Badge variant="secondary">Selected</Badge>
+        </div>
+        <div className="flex items-start justify-between gap-2">
+          <p className={`text-xs text-muted-foreground flex-1 leading-relaxed ${isDescriptionExpanded ? '' : 'line-clamp-1'}`}>
+            {selectedType.description}
+          </p>
+          <button
+            onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+            className="text-primary hover:bg-primary/10 rounded p-1 flex-shrink-0 transition-colors"
+          >
+            {isDescriptionExpanded ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </button>
         </div>
       </Card>
 

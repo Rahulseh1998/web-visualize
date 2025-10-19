@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Sparkles } from 'lucide-react'
 import WizardStepper from '@/components/WizardStepper'
 import StepAnalysis from '@/components/steps/StepAnalysis'
 import StepRefinement from '@/components/steps/StepRefinement'
@@ -77,13 +78,13 @@ export default function VisualizeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-2xl">Create Visualization</DialogTitle>
-          <DialogDescription>
-            Follow the steps to create your AI-powered visualization
-          </DialogDescription>
+          <DialogTitle className="text-xl flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" />
+            Create Visualization
+          </DialogTitle>
         </DialogHeader>
 
-        <div className="mt-6 space-y-6">
+        <div className="mt-2 space-y-6">
           <WizardStepper
             currentStep={currentStep}
             onStepClick={handleBackToStep}
