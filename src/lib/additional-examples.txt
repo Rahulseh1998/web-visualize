@@ -1,0 +1,39 @@
+These are the additional examples needed (to be added manually):
+
+MINDMAP (need 2 more):
+- Business Strategy mindmap
+- Study Notes mindmap
+
+SEQUENCE (need 2 more):
+- Order Checkout sequence
+- File Upload sequence
+
+GANTT (need 3 more):
+- Marketing Campaign gantt
+- Product Launch gantt
+- Website Redesign gantt
+
+CLASS (need 3 more):
+- Library System class
+- Social Media class
+- Hotel Booking class
+
+ERDDIAGRAM (need 3 more):
+- E-commerce erdiagram
+- School Management erdiagram
+- Hospital System erdiagram
+
+ARCHITECTURE (need 3 more):
+- Serverless Architecture
+- Monolithic to Microservices
+- Event-Driven Architecture
+
+C4DIAGRAM (need 3 more):
+- Container Diagram
+- Component Diagram
+- Code Diagram
+
+REQUIREMENT (need 3 more):
+- Mobile App Requirements
+- API Requirements
+- Security Requirements

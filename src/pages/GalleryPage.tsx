@@ -32,7 +32,6 @@ import { HistoryService, type SavedVisualization } from '@/lib/history'
 import { TagService } from '@/lib/tags'
 import { MoreVertical, Trash2, Edit2, Eye, Download, Copy, Share2, Tags, Filter, X, Calendar } from 'lucide-react'
 import MermaidRenderer from '@/components/MermaidRenderer'
-import ChartRenderer from '@/components/ChartRenderer'
 import TagSelector from '@/components/TagSelector'
 import TagManager from '@/components/TagManager'
 
@@ -390,11 +389,6 @@ export default function GalleryPage() {
                       <MermaidRenderer code={item.result.code} />
                     </div>
                   )}
-                  {item.result.type === 'chart' && item.result.data && (
-                    <div className="h-full">
-                      <ChartRenderer type={item.result.code} data={item.result.data} />
-                    </div>
-                  )}
                 </div>
               </div>
 
@@ -558,11 +552,6 @@ export default function GalleryPage() {
                 {/* Visualization */}
                 {selectedItem.result.type === 'mermaid' && (
                   <MermaidRenderer code={selectedItem.result.code} />
-                )}
-                {selectedItem.result.type === 'chart' && selectedItem.result.data && (
-                  <div className="h-[400px]">
-                    <ChartRenderer type={selectedItem.result.code} data={selectedItem.result.data} />
-                  </div>
                 )}
               </div>
             </div>

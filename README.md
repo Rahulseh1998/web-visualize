@@ -25,11 +25,17 @@ USER FLOW:
     - "Visualize" button
     - Example prompts users can click to try
 
-2. STEP 1: AI ANALYSIS
+2. STEP 1: AI ANALYSIS ✨ ENHANCED
     - Show submitted text in a card
     - Loading state: "Analyzing your text..."
     - AI suggests 3-5 visualization types with reasoning
-    - Display as cards with icon, name, confidence score
+    - Display as cards with:
+        * Realistic preview thumbnail showing the visualization structure
+        * Icon, name, description, and confidence score
+        * "Select" button to choose the type
+        * "Examples" button to view real examples for that type
+    - "Browse Examples" button to explore all available examples
+    - Examples Gallery featuring 20+ curated real-world examples
     - User selects one type
 
 3. STEP 2: REFINEMENT
@@ -93,8 +99,12 @@ PAGES/ROUTES:
 
 1. / (Home) - Input textarea and start button
 2. /visualize - Multi-step wizard (modal-based)
-3. /settings - API key configuration
-4. /gallery - Saved visualizations with preview, download, share, delete, rename
+3. /gallery - Saved visualizations with preview, download, share, delete, rename
+4. /documents - Markdown document management (NEW)
+5. /documents/new - Create new document (NEW)
+6. /documents/:id - Edit document (NEW)
+7. /documents/:id/view - View document (NEW)
+8. /settings - API key configuration
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -138,6 +148,18 @@ Phase 3: Polish & Features ✅ COMPLETED
 - ✅ Delete and rename visualizations in gallery
 - ✅ Responsive design
 - ✅ Dark mode
+
+Phase 4: Documents Feature ✅ COMPLETED
+- ✅ Markdown document editor with live preview
+- ✅ Document management (create, edit, delete, duplicate)
+- ✅ Text selection → visualization workflow
+- ✅ Auto-save with 2-second debounce
+- ✅ Tag integration (shared with visualizations)
+- ✅ Search and filter documents
+- ✅ Import/Export markdown files
+- ✅ Storage statistics and monitoring
+- ✅ Read-only document view
+- ✅ Visualization linking (track which text was visualized)
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -231,6 +253,32 @@ Updated Files:
 API Usage:
 - History operations are purely client-side (no API calls)
 - Share functionality creates encoded URLs (no backend needed)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📝 DOCUMENTS FEATURE - QUICK START
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Create Documents:
+   - Click "Documents" in navigation
+   - Click "New Document"
+   - Write markdown content in split-pane editor
+   - Auto-saves every 2 seconds
+
+2. Visualize from Documents:
+   - Select any text in your document
+   - Click "Visualize Selection"
+   - Follow the 3-step visualization wizard
+   - Visualization is saved and linked to document
+
+3. Manage Documents:
+   - Search by title or content
+   - Filter by tags or date
+   - Export as .md file
+   - Duplicate or delete documents
+   - View read-only preview
+
+For detailed documentation, see: DOCUMENTS_FEATURE.md
 
 ═══════════════════════════════════════════════════════════════════════════════
 

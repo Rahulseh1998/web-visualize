@@ -26,7 +26,10 @@ import {
 import { generateVisualization, type GenerationResult } from '@/lib/api/generation-service'
 import { HistoryService } from '@/lib/history'
 import MermaidRenderer from '@/components/MermaidRenderer'
-import ChartRenderer from '@/components/ChartRenderer'
+import { VisualizationIcon } from '@/lib/visualization-icons'
+import AnimatedCategorySlideshow from '@/components/AnimatedCategorySlideshow'
+import TagSelector from '@/components/TagSelector'
+import { Label } from '@/components/ui/label'
 import html2canvas from 'html2canvas'
 import type { VisualizationType, RefinementOptions } from '@/types'
 
@@ -37,6 +40,7 @@ interface StepGenerationProps {
   selectedTags?: string[]
   onRefine: () => void
   onStartOver: () => void
+  onComplete?: (visualizationId: string) => void
 }
 
 export default function StepGeneration({
@@ -46,6 +50,7 @@ export default function StepGeneration({
   selectedTags = [],
   onRefine,
   onStartOver,
+  onComplete,
 }: StepGenerationProps) {
   const [isGenerating, setIsGenerating] = useState(true)
   const [progress, setProgress] = useState(0)
@@ -54,6 +59,8 @@ export default function StepGeneration({
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
+  const [tags, setTags] = useState<string[]>(selectedTags)
+  const [showTags, setShowTags] = useState(false)
   const visualizationRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -80,8 +87,13 @@ export default function StepGeneration({
 
         // Auto-save to history
         try {
-          HistoryService.save(inputText, selectedType, refinementOptions, generatedResult, selectedTags)
+          const savedVisualization = HistoryService.save(inputText, selectedType, refinementOptions, generatedResult, tags)
           setSaved(true)
+
+          // Call onComplete callback with visualization ID if provided
+          if (onComplete && savedVisualization) {
+            onComplete(savedVisualization.id)
+          }
         } catch (saveError) {
           console.error('Failed to auto-save:', saveError)
           // Don't fail the generation if save fails
@@ -194,16 +206,22 @@ export default function StepGeneration({
     <div className="space-y-6">
       {/* Generation Progress */}
       {isGenerating ? (
-        <Card className="p-12">
+        <Card className="p-8">
           <div className="flex flex-col items-center justify-center space-y-6">
-            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
             <div className="text-center space-y-2 max-w-md">
-              <h3 className="text-2xl font-semibold">Generating Your Visualization</h3>
+              <h3 className="text-xl font-semibold">Generating Your Visualization</h3>
               <p className="text-sm text-muted-foreground">
                 Creating a beautiful {selectedType.name.toLowerCase()} with{' '}
                 {refinementOptions.style.toLowerCase()} style...
               </p>
             </div>
+
+            {/* Animated Category Slideshow */}
+            <div className="w-full max-w-md">
+              <AnimatedCategorySlideshow />
+            </div>
+
             <div className="w-full max-w-md space-y-2">
               <Progress value={progress} className="h-2" />
               <p className="text-xs text-center text-muted-foreground">
@@ -252,6 +270,10 @@ export default function StepGeneration({
               <Button onClick={handleShare} variant="outline" size="sm">
                 <Share2 className="mr-2 h-4 w-4" />
                 Share
+              </Button>
+              <Button onClick={() => setShowTags(!showTags)} variant="outline" size="sm">
+                <Save className="mr-2 h-4 w-4" />
+                {showTags ? 'Hide' : 'Add'} Tags
               </Button>
               <Button onClick={handleRegenerate} variant="outline" size="sm">
                 <RefreshCw className="mr-2 h-4 w-4" />
@@ -320,13 +342,6 @@ export default function StepGeneration({
                 {result.type === 'mermaid' && (
                   <MermaidRenderer code={result.code} className="w-full" />
                 )}
-                {result.type === 'chart' && result.data && (
-                  <ChartRenderer
-                    type={selectedType.id as 'piechart' | 'barchart' | 'linechart'}
-                    data={result.data}
-                    className="w-full"
-                  />
-                )}
                 {result.type === 'image' && (
                   <div className="text-center space-y-2">
                     <span className="text-6xl">{selectedType.icon}</span>
@@ -345,24 +360,39 @@ export default function StepGeneration({
           {/* Compact Visualization Info - Moved to Bottom */}
           <div className="flex items-center justify-between px-4 py-3 bg-muted/30 rounded-lg">
             <div className="flex items-center gap-2">
-              <span className="text-2xl">{selectedType.icon}</span>
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <VisualizationIcon typeId={selectedType.icon} className="text-primary" size={16} />
+              </div>
               <h3 className="text-sm font-semibold">{selectedType.name}</h3>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              <Badge className="text-xs py-0 h-6 bg-blue-500 hover:bg-blue-600 text-white border-0">
+              <Badge variant="secondary" className="text-xs">
                 {refinementOptions.style}
               </Badge>
-              <Badge className="text-xs py-0 h-6 bg-purple-500 hover:bg-purple-600 text-white border-0">
+              <Badge variant="secondary" className="text-xs">
                 {refinementOptions.colorScheme}
               </Badge>
-              <Badge className="text-xs py-0 h-6 bg-green-500 hover:bg-green-600 text-white border-0">
+              <Badge variant="secondary" className="text-xs">
                 {refinementOptions.layout}
               </Badge>
-              <Badge className="text-xs py-0 h-6 bg-orange-500 hover:bg-orange-600 text-white border-0">
+              <Badge variant="secondary" className="text-xs">
                 Level {refinementOptions.detailLevel}
               </Badge>
             </div>
           </div>
+
+          {/* Tags Section - Conditional */}
+          {showTags && (
+            <Card className="p-6">
+              <div className="space-y-3">
+                <Label className="text-base">Tags (Optional)</Label>
+                <p className="text-sm text-muted-foreground">
+                  Add tags to organize and find this visualization later in your gallery
+                </p>
+                <TagSelector selectedTags={tags} onChange={setTags} />
+              </div>
+            </Card>
+          )}
         </>
       )}
     </div>

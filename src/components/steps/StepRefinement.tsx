@@ -5,15 +5,16 @@ import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
-import { ChevronLeft, Sparkles } from 'lucide-react'
-import TagSelector from '@/components/TagSelector'
+import { ChevronLeft, Sparkles, ChevronDown, ChevronUp } from 'lucide-react'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { VisualizationIcon } from '@/lib/visualization-icons'
 import type { VisualizationType, RefinementOptions } from '@/types'
 
 interface StepRefinementProps {
   selectedType: VisualizationType
   initialOptions: RefinementOptions
-  selectedTags: string[]
-  onTagsChange: (tags: string[]) => void
+  selectedTags?: string[]
+  onTagsChange?: (tags: string[]) => void
   onComplete: (options: RefinementOptions) => void
   onBack: () => void
 }
@@ -31,6 +32,7 @@ export default function StepRefinement({
   onBack,
 }: StepRefinementProps) {
   const [options, setOptions] = useState<RefinementOptions>(initialOptions)
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false)
 
   const handleGenerate = () => {
     onComplete(options)
@@ -48,7 +50,9 @@ export default function StepRefinement({
       {/* Selected Type Display */}
       <Card className="p-6">
         <div className="flex items-center gap-4">
-          <span className="text-4xl">{selectedType.icon}</span>
+          <div className="flex-shrink-0 w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center">
+            <VisualizationIcon typeId={selectedType.icon} className="text-primary" size={32} />
+          </div>
           <div className="flex-1">
             <h3 className="text-xl font-semibold">{selectedType.name}</h3>
             <p className="text-sm text-muted-foreground">
@@ -65,10 +69,27 @@ export default function StepRefinement({
           <div>
             <h3 className="text-lg font-semibold mb-1">Customize Your Visualization</h3>
             <p className="text-sm text-muted-foreground">
-              Adjust the style and appearance to match your needs
+              AI will use professional defaults, or customize advanced options below
             </p>
           </div>
 
+          {/* Collapsible Advanced Configuration */}
+          <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
+            <CollapsibleTrigger asChild>
+              <Button variant="outline" className="w-full justify-between">
+                <span className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4" />
+                  Advanced Configuration
+                </span>
+                {isAdvancedOpen ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+              </Button>
+            </CollapsibleTrigger>
+
+            <CollapsibleContent className="space-y-6 mt-6">
           {/* Style Selection */}
           <div className="space-y-3">
             <Label>Style</Label>
@@ -199,15 +220,8 @@ export default function StepRefinement({
               className="min-h-[100px]"
             />
           </div>
-
-          {/* Tags */}
-          <div className="space-y-3">
-            <Label>Tags (Optional)</Label>
-            <p className="text-xs text-muted-foreground">
-              Organize this visualization with tags for easy filtering
-            </p>
-            <TagSelector selectedTags={selectedTags} onChange={onTagsChange} />
-          </div>
+            </CollapsibleContent>
+          </Collapsible>
 
           {/* Generate Button */}
           <Button onClick={handleGenerate} size="lg" className="w-full">

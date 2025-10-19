@@ -10,7 +10,7 @@ export interface AnalysisResult {
 
 const ANALYSIS_PROMPT = `Analyze the following text and suggest the best visualization types.
 For each suggestion, provide:
-1. Type ID (one of: flowchart, mindmap, timeline, sequence, process, piechart, barchart, linechart, infographic)
+1. Type ID (one of: flowchart, mindmap, gantt, sequence, class, erddiagram, statediagram, journey, gitgraph, piechart, barchart, linechart, quadrantchart, requirement, architecture, c4diagram)
 2. Name (display name)
 3. Description (why this visualization fits)
 4. Confidence score (0-100)
@@ -21,16 +21,28 @@ Format: [{"id": "flowchart", "name": "Flowchart", "description": "...", "confide
 Text to analyze:
 `
 
+// Icon type IDs are now mapped in visualization-icons.tsx
+// This mapping is kept for backward compatibility but returns the type ID itself
 const visualizationIcons: Record<string, string> = {
-  flowchart: '📊',
-  mindmap: '🧠',
-  timeline: '📅',
-  sequence: '🔄',
-  process: '⚙️',
-  piechart: '🥧',
-  barchart: '📈',
-  linechart: '📉',
-  infographic: '🎨',
+  flowchart: 'flowchart',
+  mindmap: 'mindmap',
+  gantt: 'gantt',
+  sequence: 'sequence',
+  class: 'class',
+  erddiagram: 'erddiagram',
+  statediagram: 'statediagram',
+  journey: 'journey',
+  gitgraph: 'gitgraph',
+  quadrantchart: 'quadrantchart',
+  requirement: 'requirement',
+  architecture: 'architecture',
+  c4diagram: 'c4diagram',
+  timeline: 'timeline',
+  process: 'process',
+  piechart: 'piechart',
+  barchart: 'barchart',
+  linechart: 'linechart',
+  infographic: 'infographic',
 }
 
 async function analyzeWithGemini(text: string): Promise<VisualizationType[]> {
@@ -54,7 +66,7 @@ async function analyzeWithGemini(text: string): Promise<VisualizationType[]> {
 
   return suggestions.map((s: any) => ({
     ...s,
-    icon: visualizationIcons[s.id] || '📊',
+    icon: visualizationIcons[s.id] || s.id,
   }))
 }
 
@@ -87,7 +99,7 @@ async function analyzeWithClaude(text: string): Promise<VisualizationType[]> {
 
   return suggestions.map((s: any) => ({
     ...s,
-    icon: visualizationIcons[s.id] || '📊',
+    icon: visualizationIcons[s.id] || s.id,
   }))
 }
 

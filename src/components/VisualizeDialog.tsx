@@ -15,14 +15,20 @@ import type { VisualizationType, RefinementOptions } from '@/types'
 interface VisualizeDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  inputText: string
+  inputText?: string
+  initialText?: string
+  onComplete?: (visualizationId: string) => void
 }
 
 export default function VisualizeDialog({
   open,
   onOpenChange,
-  inputText,
+  inputText = '',
+  initialText = '',
+  onComplete,
 }: VisualizeDialogProps) {
+  // Use initialText if provided, otherwise use inputText
+  const text = initialText || inputText
   const [currentStep, setCurrentStep] = useState(1)
   const [selectedType, setSelectedType] = useState<VisualizationType | null>(null)
   const [selectedTags, setSelectedTags] = useState<string[]>([])
@@ -45,6 +51,11 @@ export default function VisualizeDialog({
   const handleTypeSelection = (type: VisualizationType) => {
     setSelectedType(type)
     setCurrentStep(2)
+  }
+
+  const handleQuickGenerate = (type: VisualizationType) => {
+    setSelectedType(type)
+    setCurrentStep(3) // Skip step 2, go directly to generation
   }
 
   const handleRefinementComplete = (options: RefinementOptions) => {
@@ -81,8 +92,9 @@ export default function VisualizeDialog({
           <div className="mt-8">
             {currentStep === 1 && (
               <StepAnalysis
-                inputText={inputText}
+                inputText={text}
                 onTypeSelect={handleTypeSelection}
+                onQuickGenerate={handleQuickGenerate}
               />
             )}
 
@@ -99,12 +111,13 @@ export default function VisualizeDialog({
 
             {currentStep === 3 && selectedType && (
               <StepGeneration
-                inputText={inputText}
+                inputText={text}
                 selectedType={selectedType}
                 refinementOptions={refinementOptions}
                 selectedTags={selectedTags}
                 onRefine={() => handleBackToStep(2)}
                 onStartOver={handleStartOver}
+                onComplete={onComplete}
               />
             )}
           </div>

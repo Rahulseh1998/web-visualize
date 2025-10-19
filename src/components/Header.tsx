@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Moon, Sun, Settings, Sparkles, Image } from 'lucide-react'
+import { Moon, Sun, Settings, Sparkles, Image, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTheme } from '@/components/theme-provider'
 
@@ -34,6 +34,16 @@ export default function Header() {
             >
               <Image className="h-4 w-4 mr-2" />
               Gallery
+            </Button>
+          </Link>
+
+          <Link to="/documents">
+            <Button
+              variant={location.pathname.startsWith('/documents') ? 'default' : 'ghost'}
+              size="sm"
+            >
+              <FileText className="h-4 w-4 mr-2" />
+              Documents
             </Button>
           </Link>
 
